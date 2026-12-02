@@ -6,7 +6,7 @@ $ python -m pytest -q -p no:cacheprovider -rfE -k not test_rejected_resolution_e
 =================================== FAILURES ===================================
 __________________________ test_closed_cannot_reopen ___________________________
 
-client = <starlette.testclient.TestClient object at 0x10a128230>
+client = <starlette.testclient.TestClient object at 0x10ccd3da0>
 
     def test_closed_cannot_reopen(client):
         closed = closed_request(client)
@@ -24,4 +24,4 @@ tests/test_status_close.py:116: AssertionError
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED tests/test_status_close.py::test_closed_cannot_reopen - assert 200 == 409
-1 failed, 136 passed, 4 deselected, 1 warning in 1.24s
+1 failed, 136 passed, 4 deselected, 1 warning in 1.30s

@@ -7,7 +7,7 @@ $ python -m pytest -q -p no:cacheprovider -rfE
 =================================== FAILURES ===================================
 __________________________ test_title_exact_roundtrip __________________________
 
-client = <tests.conftest.ContractClient object at 0x1083fd580>
+client = <tests.conftest.ContractClient object at 0x10aecf7d0>
 
     def test_title_exact_roundtrip(client):
         """AC-01-02, FR-07: допустима назва зберігається точно, без екранування чи заміни символів.
@@ -133,7 +133,7 @@ app/service.py:151: in create_request
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-conn = <sqlite3.Connection object at 0x10818ec50>
+conn = <sqlite3.Connection object at 0x10b0508b0>
 values = {'student_id': 'S-2308001', 'full_name': 'Тестовий Студент', 'title': "O'Brien", 'description': '', ...}
 created_at = '2026-10-10T10:00:00Z'
 
@@ -149,7 +149,7 @@ E       sqlite3.OperationalError: near "Brien": syntax error
 app/repository.py:68: OperationalError
 ________________ test_sql_metacharacters_roundtrip[apostrophe] _________________
 
-client = <tests.conftest.ContractClient object at 0x109071f70>, text = "O'Brien"
+client = <tests.conftest.ContractClient object at 0x10aece8d0>, text = "O'Brien"
 
     @pytest.mark.parametrize(
         "text", SQL_TEXTS, ids=["apostrophe", "concat", "second-statement", "quotes", "like-wildcards"]
@@ -273,7 +273,7 @@ app/service.py:151: in create_request
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-conn = <sqlite3.Connection object at 0x1084a5990>
+conn = <sqlite3.Connection object at 0x10aed1b70>
 values = {'student_id': 'S-2308001', 'full_name': 'Тестовий Студент', 'title': "O'Brien", 'description': '', ...}
 created_at = '2026-10-10T10:00:00Z'
 
@@ -289,7 +289,7 @@ E       sqlite3.OperationalError: near "Brien": syntax error
 app/repository.py:68: OperationalError
 __________________ test_sql_metacharacters_roundtrip[concat] ___________________
 
-client = <tests.conftest.ContractClient object at 0x1082679b0>
+client = <tests.conftest.ContractClient object at 0x10b080ce0>
 text = "abc' || 'def"
 
     @pytest.mark.parametrize(
@@ -314,7 +314,7 @@ E         + abcdef
 tests/test_lr3_security.py:39: AssertionError
 _____________ test_sql_metacharacters_roundtrip[second-statement] ______________
 
-client = <tests.conftest.ContractClient object at 0x108483590>
+client = <tests.conftest.ContractClient object at 0x10ae20e60>
 text = "x'); DROP TABLE requests; --"
 
     @pytest.mark.parametrize(
@@ -439,7 +439,7 @@ app/service.py:151: in create_request
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-conn = <sqlite3.Connection object at 0x10904cd60>
+conn = <sqlite3.Connection object at 0x10bc73a60>
 values = {'student_id': 'S-2308001', 'full_name': 'Тестовий Студент', 'title': "x'); DROP TABLE requests; --", 'description': '', ...}
 created_at = '2026-10-10T10:00:00Z'
 
@@ -464,4 +464,4 @@ FAILED tests/test_lr3_ai.py::test_title_exact_roundtrip - sqlite3.Operational...
 FAILED tests/test_lr3_security.py::test_sql_metacharacters_roundtrip[apostrophe]
 FAILED tests/test_lr3_security.py::test_sql_metacharacters_roundtrip[concat]
 FAILED tests/test_lr3_security.py::test_sql_metacharacters_roundtrip[second-statement]
-4 failed, 172 passed, 1 warning in 2.17s
+4 failed, 172 passed, 1 warning in 2.24s

@@ -44,6 +44,12 @@ FIXES = {
     "M1": LAB / "experiments" / "fixes" / "m1-fix.patch",
     "M3": LAB / "experiments" / "fixes" / "m3-fix.patch",
 }
+# Очікувана поведінка на R0 і спостережувана на мутації (контрольні запити, control-mutants.txt).
+EXPECTATIONS = {
+    "M1": ("PATCH status OPEN для CLOSED → 409; GET → CLOSED", "200; GET → OPEN, resolution непорожня"),
+    "M2": ("PATCH urgency=high, assignee_id=999 → 422; GET urgency=medium", "422; GET urgency=high"),
+    "M3": ("POST title O'Brien → 201; GET → O'Brien", "POST title O'Brien → 500"),
+}
 # Тест T1, на якому показується цикл fail → fix → pass.
 FIX_TARGETS = {
     "M1": "tests/test_status_close.py::test_closed_cannot_reopen",
@@ -287,6 +293,8 @@ def matrix(work: Path) -> list[dict]:
                     "r0_commit": r0_commit()[:7],
                     "patch_sha256": sha256_file(patch)[:12],
                     "tests_sha256": suite_digest(suite, copy)[:12],
+                    "expected_r0": EXPECTATIONS[name][0],
+                    "observed_mutant": EXPECTATIONS[name][1],
                     "r0_result": reference[suite]["summary"],
                     "m_result": result["summary"],
                     "detected": "так" if green_on_r0 and result["failing"] else "ні",
@@ -295,7 +303,7 @@ def matrix(work: Path) -> list[dict]:
                 }
             )
     with (REPORTS / "matrix.csv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     return rows

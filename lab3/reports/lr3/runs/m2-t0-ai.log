@@ -6,7 +6,7 @@ $ python -m pytest -q -p no:cacheprovider -rfE -k not test_rejected_resolution_e
 =================================== FAILURES ===================================
 ___________ test_patch_valid_urgency_with_unknown_assignee_is_atomic ___________
 
-client = <starlette.testclient.TestClient object at 0x1083a39b0>
+client = <starlette.testclient.TestClient object at 0x10c0d1760>
 
     def test_patch_valid_urgency_with_unknown_assignee_is_atomic(client):
         """FR-03 (запит перевіряється повністю до збереження), §8 «Змішані дані», AC-05-03.
@@ -37,7 +37,7 @@ E         Use -v to get more diff
 tests/test_lr3_ai.py:89: AssertionError
 __________________ test_patch_atomic[body1-body.assignee_id] ___________________
 
-client = <starlette.testclient.TestClient object at 0x1083fdfd0>
+client = <starlette.testclient.TestClient object at 0x10c1d9a60>
 body = {'title': 'Нова назва', 'assignee_id': 8}, field = 'body.assignee_id'
 
     @pytest.mark.parametrize(
@@ -70,4 +70,4 @@ tests/test_patch.py:109: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_lr3_ai.py::test_patch_valid_urgency_with_unknown_assignee_is_atomic
 FAILED tests/test_patch.py::test_patch_atomic[body1-body.assignee_id] - Asser...
-2 failed, 135 passed, 4 deselected, 1 warning in 1.24s
+2 failed, 135 passed, 4 deselected, 1 warning in 1.29s

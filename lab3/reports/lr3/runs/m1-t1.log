@@ -7,7 +7,7 @@ $ python -m pytest -q -p no:cacheprovider -rfE
 =================================== FAILURES ===================================
 __________________ test_transition_matrix_full[CLOSED->OPEN] ___________________
 
-client = <tests.conftest.ContractClient object at 0x10804c290>
+client = <tests.conftest.ContractClient object at 0x10b1701d0>
 source = 'CLOSED', target = 'OPEN', code = 409, error = 'INVALID_TRANSITION'
 ac = 'AC-04-03'
 
@@ -54,7 +54,7 @@ E       AssertionError: PATCH /requests/1/status → 200 не відповіда
 tests/contract.py:93: AssertionError
 __________________________ test_closed_cannot_reopen ___________________________
 
-client = <tests.conftest.ContractClient object at 0x1081bc830>
+client = <tests.conftest.ContractClient object at 0x10af9bd70>
 
     def test_closed_cannot_reopen(client):
         closed = closed_request(client)

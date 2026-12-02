@@ -9,4 +9,4 @@ $ python -m pytest -q -p no:cacheprovider -rfE -k not test_rejected_resolution_e
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-137 passed, 4 deselected, 1 warning in 1.25s
+137 passed, 4 deselected, 1 warning in 1.56s

@@ -7,7 +7,7 @@ $ python -m pytest -q -p no:cacheprovider -rfE
 =================================== FAILURES ===================================
 ___________ test_patch_valid_urgency_with_unknown_assignee_is_atomic ___________
 
-client = <tests.conftest.ContractClient object at 0x10c4b47a0>
+client = <tests.conftest.ContractClient object at 0x1083523c0>
 
     def test_patch_valid_urgency_with_unknown_assignee_is_atomic(client):
         """FR-03 (запит перевіряється повністю до збереження), §8 «Змішані дані», AC-05-03.
@@ -38,7 +38,7 @@ E         Use -v to get more diff
 tests/test_lr3_ai.py:89: AssertionError
 __________________ test_patch_atomic[body1-body.assignee_id] ___________________
 
-client = <tests.conftest.ContractClient object at 0x10c69f920>
+client = <tests.conftest.ContractClient object at 0x1082bbbc0>
 body = {'title': 'Нова назва', 'assignee_id': 8}, field = 'body.assignee_id'
 
     @pytest.mark.parametrize(

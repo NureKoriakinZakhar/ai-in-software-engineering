@@ -9,4 +9,4 @@ $ python -m pytest -q -p no:cacheprovider -rfE
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-133 passed, 1 warning in 1.18s
+133 passed, 1 warning in 1.19s

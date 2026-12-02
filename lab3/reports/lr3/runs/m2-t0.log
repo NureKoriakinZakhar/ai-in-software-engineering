@@ -6,7 +6,7 @@ $ python -m pytest -q -p no:cacheprovider -rfE
 =================================== FAILURES ===================================
 __________________ test_patch_atomic[body1-body.assignee_id] ___________________
 
-client = <starlette.testclient.TestClient object at 0x108b0f080>
+client = <starlette.testclient.TestClient object at 0x108b2a240>
 body = {'title': 'Нова назва', 'assignee_id': 8}, field = 'body.assignee_id'
 
     @pytest.mark.parametrize(
@@ -38,4 +38,4 @@ tests/test_patch.py:109: AssertionError
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED tests/test_patch.py::test_patch_atomic[body1-body.assignee_id] - Asser...
-1 failed, 132 passed, 1 warning in 1.19s
+1 failed, 132 passed, 1 warning in 1.26s

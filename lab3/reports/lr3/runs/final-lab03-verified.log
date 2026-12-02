@@ -1,5 +1,5 @@
 Фінальний прогін T1 (крок 9)
-Коміт: 649e8f9e2fe37094bf3efd66ec16ab876ab96072
+Коміт: aebe674c05d208adc53184f09e36d296fb5b19b2
 Дерево lab3/app:   4143b8668acf089014e772ac87f92275309193c8
 Дерево lab3/tests: 10678e6f947dc40675f326effd2565d4b0cf69f6
 Копія: git archive HEAD lab3 (чиста тимчасова тека)
@@ -14,7 +14,7 @@ $ python -m pytest -q -p no:cacheprovider
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-176 passed, 1 warning in 1.89s
+176 passed, 1 warning in 1.85s
 
 $ python -m ruff check . --no-cache
 All checks passed!

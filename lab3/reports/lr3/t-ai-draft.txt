@@ -1,0 +1,283 @@
+## Файл `tests/test_lr3_ai.py`
+
+```python
+"""ЛР3: додаткові тести для прогалин набору T0.
+
+Для кожного випадку вказано критерій приймання (AC/FR/§) і очікуваний стан після повторного GET.
+Усього 8 випадків після параметризації.
+"""
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from conftest import MINIMAL, certificate_ready, confirm, create, error_of, fields_of
+
+CERT = "ENROLLMENT_CERTIFICATE"
+
+CERT_DONE = {
+    "resolution_code": "COMPLETED",
+    "result_details": {"certificate_number": "CERT-2026-001", "issued_on": "2026-10-10"},
+    "resolved_by": 1,
+}
+
+
+def patch(client, request_id, body):
+    return client.patch(f"/requests/{request_id}", json=body)
+
+
+def get(client, request_id) -> dict:
+    response = client.get(f"/requests/{request_id}")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def status(client, request_id, value, **extra):
+    return client.patch(f"/requests/{request_id}/status", json={"status": value, **extra})
+
+
+def close(client, request_id, resolution):
+    return client.post(f"/requests/{request_id}/close", json={"resolution": resolution})
+
+
+def closed_request(client) -> dict:
+    request = certificate_ready(client)
+    assert close(client, request["id"], CERT_DONE).status_code == 200
+    return get(client, request["id"])
+
+
+def parse_utc(value: str) -> datetime:
+    """§6.1: час UTC RFC3339 із Z."""
+    assert value.endswith("Z"), value
+    return datetime.fromisoformat(value.removesuffix("Z") + "+00:00")
+
+
+# 1. AC-01-02 / FR-07 — 1 випадок
+def test_title_exact_roundtrip(client):
+    """AC-01-02, FR-07: допустима назва зберігається точно, без екранування чи заміни символів.
+
+    When POST /requests з title="O'Brien" (прямий апостроф U+0027) та контрольною "Save button",
+    Then 201 і title у відповіді дорівнює надісланому.
+    Після GET /requests/{повернений id}: title == надісланий текст байт у байт.
+    Обидві назви перевіряються в одному випадку, а результат збирається у словник,
+    щоб diff при падінні показав обидві.
+    """
+    titles = ["O'Brien", "Save button"]
+    observed = {}
+    for title in titles:
+        response = client.post("/requests", json={**MINIMAL, "title": title})
+        if response.status_code != 201:
+            observed[title] = (response.status_code, None, None)
+            continue
+        created = response.json()
+        observed[title] = (201, created["title"], get(client, created["id"])["title"])
+    assert observed == {title: (201, title, title) for title in titles}
+
+
+# 2. FR-03, §8 «Змішані дані», AC-05-03, FR-05 — 1 випадок
+def test_patch_valid_urgency_with_unknown_assignee_is_atomic(client):
+    """FR-03 (запит перевіряється повністю до збереження), §8 «Змішані дані», AC-05-03.
+
+    Given OPEN, urgency=medium, assignee_id=1.
+    When PATCH {"urgency": "high", "assignee_id": 999} (додатний id, якого немає в довіднику staff),
+    Then 422 VALIDATION_ERROR, details == [body.assignee_id] (§6.2: строго 1 або 2, етап 3 §6.1, не 404).
+    Після GET: звернення ідентичне стану до PATCH — urgency=medium, assignee_id=1, status=OPEN.
+    """
+    request = create(client)
+    assert patch(client, request["id"], {"assignee_id": 1}).status_code == 200
+    before = get(client, request["id"])
+    assert (before["status"], before["urgency"], before["assignee_id"]) == ("OPEN", "medium", 1)
+
+    response = patch(client, request["id"], {"urgency": "high", "assignee_id": 999})
+
+    assert response.status_code == 422, response.text
+    assert error_of(response)["code"] == "VALIDATION_ERROR"
+    assert fields_of(response) == ["body.assignee_id"]
+    assert get(client, request["id"]) == before
+
+
+# 3. AC-04-08 з керованим годинником — 1 випадок
+def test_confirmation_repeat_controlled_clock(client, clock):
+    """AC-04-08, §8 (повтор підтвердження), §6.2 type_confirmed_at.
+
+    Годинник заморожений; час переводиться явно, тому оракул — точні моменти, а не «>».
+    Given OPEN ENROLLMENT_CERTIFICATE, підтверджений співробітником 1 о T1.
+    When повтор тієї самої пари о T1+5 хв, Then 200 і type_confirmed_at == T1 (не T1+5 хв).
+    When підтвердження type_confirmed_by=2 о T2, Then 200, type_confirmed_by=2, type_confirmed_at == T2.
+    Після GET: request_type=ENROLLMENT_CERTIFICATE, type_confirmed_by=2, type_confirmed_at == T2.
+    """
+    clock.frozen = True
+    t1 = datetime(2026, 10, 10, 10, 0, 0, tzinfo=UTC)
+    clock.now = t1
+    request = certificate_ready(client)
+    assert request["type_confirmed_by"] == 1
+    assert parse_utc(request["type_confirmed_at"]) == t1
+
+    clock.now = t1 + timedelta(minutes=5)
+    same = confirm(client, request["id"], CERT, by=1)
+    assert same["type_confirmed_by"] == 1
+    assert same["type_confirmed_at"] == request["type_confirmed_at"]
+    after_same = get(client, request["id"])
+    assert (after_same["type_confirmed_by"], after_same["type_confirmed_at"]) == (
+        1,
+        request["type_confirmed_at"],
+    )
+
+    t2 = t1 + timedelta(minutes=10)
+    clock.now = t2
+    other = confirm(client, request["id"], CERT, by=2)
+    assert other["type_confirmed_by"] == 2
+    assert parse_utc(other["type_confirmed_at"]) == t2
+
+    final = get(client, request["id"])
+    assert final["status"] == "OPEN"
+    assert final["request_type"] == CERT
+    assert final["type_confirmed_by"] == 2
+    assert parse_utc(final["type_confirmed_at"]) == t2
+
+
+# 4. AC-07-05 / §4 контракту / D-06 — 1 випадок
+def test_status_closed_equal_repeat(client):
+    """AC-07-05, контракт §4, D-06: рівний повтор закриття через PATCH /status.
+
+    Given CLOSED із резолюцією CERT_DONE (закрито через POST close).
+    When PATCH /requests/{id}/status {"status": "CLOSED", "resolution": <та сама>},
+    Then 200, status=CLOSED, resolution (включно з resolved_at) не змінена.
+    Годинник не заморожений: якби сервіс переписав resolved_at, нове значення відрізнялося б.
+    Після GET: звернення повністю дорівнює стану до повтору.
+    """
+    closed = closed_request(client)
+
+    response = status(client, closed["id"], "CLOSED", resolution=dict(CERT_DONE))
+
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "CLOSED"
+    assert response.json()["resolution"] == closed["resolution"]
+    assert get(client, closed["id"]) == closed
+
+
+# 5. AC-07-03 / §6.11, взаємовиключні поля — 2 випадки
+@pytest.mark.parametrize(
+    "resolution, field",
+    [
+        (
+            {"resolution_code": "REJECTED", "resolved_by": 2},
+            "body.resolution.rejection_reason",
+        ),
+        (
+            {
+                "resolution_code": "REJECTED",
+                "rejection_reason": "Заявлена послуга не надається.",
+                "result_details": {"certificate_number": "CERT-2026-001", "issued_on": "2026-10-10"},
+                "resolved_by": 2,
+            },
+            "body.resolution.result_details",
+        ),
+    ],
+    ids=["rejected-without-reason", "rejected-with-result-details"],
+)
+def test_rejected_resolution_exclusive_fields(client, resolution, field):
+    """AC-07-03, FR-07, §6.11: REJECTED вимагає rejection_reason 10–2000 символів;
+    у REJECTED result_details має бути відсутній або null; одночасно непорожні
+    взаємовиключні поля дають 422.
+
+    Given комплектний підтверджений OPEN (без порушення його можна було б закрити як REJECTED).
+    When POST close з некоректною резолюцією, Then 422 VALIDATION_ERROR з відповідним field.
+    Після GET: звернення ідентичне стану до запиту (OPEN, resolution відсутня/null).
+    """
+    request = certificate_ready(client)
+
+    response = close(client, request["id"], resolution)
+
+    assert response.status_code == 422, response.text
+    assert error_of(response)["code"] == "VALIDATION_ERROR"
+    assert field in fields_of(response)
+    assert get(client, request["id"]) == request
+
+
+# 6. §6.8 CertificateResult / D-12 — 2 випадки
+@pytest.mark.parametrize(
+    "issued_on",
+    [20261010, "2026-02-30"],
+    ids=["integer-not-string", "nonexistent-date"],
+)
+def test_certificate_issued_on_invalid(client, clock, issued_on):
+    """§6.8 (issued_on — існуюча календарна дата ISO 8601), §6.1 (без приведення типів), D-12.
+
+    Вікно D-12 навмисно задане як [2026-02-28, 2026-03-01]: рядок "2026-02-30" лексикографічно
+    потрапляє всередину, тож відхилити його може лише справжня календарна перевірка,
+    а не порівняння рядків із межами.
+    When POST close COMPLETED з issued_on=20261010 (число) або "2026-02-30",
+    Then 422 VALIDATION_ERROR з field=body.resolution.result_details.issued_on.
+    Після GET: звернення ідентичне стану до запиту (OPEN, без резолюції).
+    Контроль оракула: після цього те саме тіло з issued_on="2026-03-01" закриває звернення (200),
+    тобто 422 спричинило саме issued_on.
+    """
+    clock.now = datetime(2026, 2, 28, 23, 0, 0, tzinfo=UTC)
+    request = certificate_ready(client)
+    clock.now = datetime(2026, 3, 1, 9, 0, 0, tzinfo=UTC)
+    bad = {
+        **CERT_DONE,
+        "result_details": {"certificate_number": "CERT-2026-001", "issued_on": issued_on},
+    }
+
+    response = close(client, request["id"], bad)
+
+    assert response.status_code == 422, response.text
+    assert error_of(response)["code"] == "VALIDATION_ERROR"
+    assert "body.resolution.result_details.issued_on" in fields_of(response)
+    assert get(client, request["id"]) == request
+
+    good = {
+        **CERT_DONE,
+        "result_details": {"certificate_number": "CERT-2026-001", "issued_on": "2026-03-01"},
+    }
+    assert close(client, request["id"], good).status_code == 200
+```
+
+## Тест → AC → очікування після GET
+
+| # | Тест (кількість випадків) | AC / вимога | Запит → очікувана відповідь | Очікування після повторного GET |
+|---|---|---|---|---|
+| 1 | `test_title_exact_roundtrip` (1) | AC-01-02, FR-07 | POST з title `O'Brien` і `Save button` → 201, title у відповіді такий самий | `title` збігається з надісланим байт у байт для обох |
+| 2 | `test_patch_valid_urgency_with_unknown_assignee_is_atomic` (1) | FR-03, §8 «Змішані дані», AC-05-03, FR-05 | PATCH `{"urgency":"high","assignee_id":999}` → 422 VALIDATION_ERROR, details == `[body.assignee_id]` | Збігається зі станом до PATCH: `urgency=medium`, `assignee_id=1`, `OPEN` |
+| 3 | `test_confirmation_repeat_controlled_clock` (1) | AC-04-08, §8, §6.2 | Повтор (тип, 1) о T1+5 хв → 200, `type_confirmed_at=T1`; (тип, 2) о T2 → 200, `type_confirmed_at=T2` | Після повтору: `by=1`, `at=T1`. Наприкінці: `request_type=ENROLLMENT_CERTIFICATE`, `by=2`, `at=T2`, `OPEN` |
+| 4 | `test_status_closed_equal_repeat` (1) | AC-07-05, контракт §4, D-06 | PATCH /status CLOSED із тією самою resolution → 200, `resolution` (і `resolved_at`) без змін | Збігається зі зверненням до повтору |
+| 5a | `test_rejected_resolution_exclusive_fields[rejected-without-reason]` | AC-07-03, FR-07, §6.11 | POST close REJECTED без `rejection_reason` → 422, `body.resolution.rejection_reason` | Збігається зі станом до запиту (OPEN, без резолюції) |
+| 5b | `…[rejected-with-result-details]` | AC-07-03, §6.11 | POST close REJECTED із причиною та непорожнім `result_details` → 422, `body.resolution.result_details` | Те саме |
+| 6a | `test_certificate_issued_on_invalid[integer-not-string]` | §6.8, §6.1, D-12 | `issued_on=20261010` → 422, `body.resolution.result_details.issued_on` | Збігається зі станом до запиту; потім контрольне закриття з `2026-03-01` → 200 |
+| 6b | `…[nonexistent-date]` | §6.8, D-12 | `issued_on="2026-02-30"` → 422, те саме поле | Те саме |
+
+Разом 8 випадків. Запуск: `pytest tests/test_lr3_ai.py -v`. Код я не запускав, бо реалізації сервісу в мене немає.
+
+## Можливі розбіжності та невпевненість в оракулі
+
+1. **Імпорт допоміжних функцій.** Я написав `from conftest import …`. Це працює, якщо в `tests/` немає `__init__.py`. Якщо наявні тести імпортують через `from tests.conftest import …`, зробіть так само. Тоді й імпорти `MINIMAL`, `START` треба брати звідти.
+
+2. **Код помилки `VALIDATION_ERROR` для всіх 422.** У §8 цей код названо лише для невідомих полів, а T0 код для 422 взагалі не перевіряє. Я припускаю, що він єдиний для всіх помилок валідації (§9, D-09). Якщо сервіс для 422 повертає інший код, звірте його з каталогом кодів. Якщо код у сервісі законний, видаліть рядок `error_of(...)["code"]`. Перевірки статусу та поля від цього не зміняться.
+
+3. **Прогалина 1 (O'Brien).** Вимоги не забороняють апостроф. Тому HTML-екранування (`&#x27;`), заміна на `’` або 500 через SQL-рядок вважаються дефектом за FR-07. Назва «Save button» тут лише контроль: якщо падає і вона, проблема не в апострофі.
+
+4. **Прогалина 2 (assignee_id=999).**
+   - За §6.2 і §6.1, етап 3, «допустимі ID» перевіряються як значення, тому очікується 422, а не 404 чи 409.
+   - Якщо сервіс покладається на FK у SQLite, можливі два сценарії. При вимкненому `PRAGMA foreign_keys` значення 999 збережеться разом із `urgency=high`. При увімкненому буде 500 IntegrityError. Обидва варіанти — дефект.
+   - Я вважаю, що допустиме значення urgency — `"high"` у нижньому регістрі (default `medium`, а `"HIGH"` у AC-03-04 вважається помилкою). Якщо в довіднику urgency інший запис, замініть значення.
+   - `fields_of == ["body.assignee_id"]` — суворе порівняння. Якщо сервіс додатково позначає `body.urgency`, це помилка: значення `"high"` коректне.
+
+5. **Прогалина 3 (годинник).**
+   - Оракул розраховує, що сервіс бере `type_confirmed_at` з інжектованого `clock()`. Якщо він викликає `datetime.now()` напряму, тест впаде на `== t1`. Для LR це дефект ін'єкції залежностей, а не логіки AC-04-08.
+   - `parse_utc` вимагає суфікс `Z` (§6.1). Формат `+00:00` у відповіді теж буде помилкою: тест її покаже.
+
+6. **Прогалина 4 (PATCH /status на CLOSED).**
+   - Можливий конфлікт трактувань. FR-03 «CLOSED забороняє PATCH 409» стосується `PATCH /requests/{id}`, а D-06 і §4 явно дозволяють рівний повтор через `status=CLOSED`. Якщо сервіс поверне 409 REQUEST_CLOSED, за контрактом це дефект.
+   - Я також припускаю, що PATCH /status повертає повне звернення з `status` і `resolution`, як і POST close. Якщо тіло відповіді інше, порівнюйте лише GET.
+
+7. **Прогалина 5.**
+   - Для REJECTED із `result_details` поле в помилці може бути `body.resolution.result_details` або `body.resolution`. Я вибрав перше, за аналогією з T0, де COMPLETED із причиною позначає зайве поле `rejection_reason`.
+   - Очікується 422, а не 409 RESULT_MISMATCH: §6.11 відносить взаємовиключність до форми, а RESULT_MISMATCH — до невідповідного різновиду в COMPLETED.
+   - Випадок `result_details: {}` (порожній об'єкт у REJECTED) вимоги однозначно не описують, тому я його не тестував.
+
+8. **Прогалина 6.**
+   - На стандартній даті `2026-10-10` значення `"2026-02-30"` відхилила б і D-12 («раніше created_at»), і навіть звичайне порівняння рядків. Перевірку календаря це не довело б. Тому тест зсуває годинник: `created_at` = 2026-02-28, `resolved_at` = 2026-03-01. Тоді лише справжній розбір дати відхиляє 30 лютого.
+   - Контрольне закриття з `2026-03-01` (дата `resolved_at`, верхня межа D-12) теж залежить від інжектованого годинника. Якщо воно впаде, а 422 пройде, проблема в межах D-12 або годиннику, а не в розборі `issued_on`.
+   - Число `20261010` не можна приводити до рядка (§6.1). Якщо сервіс прийме його як `"20261010"` чи інакше, це дефект.

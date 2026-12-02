@@ -1,0 +1,18 @@
+Крок 1. Стан до експерименту (02.12.2026)
+lab02-implemented = c089ce163243d752b13261bb9dfe7ad976a8b2c8
+R0 = lab02-implemented (реальних дефектів початкового коду не виявлено, розділ 3 lab-03.md)
+ОС: macOS 27.2.1, arm64
+Python: 3.12.14
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.17.3
+bandit==1.9.4
+ruff==0.17.5
+fastapi==0.163.1
+starlette==1.10.0
+pydantic==2.14.3
+httpx==0.28.1
+jsonschema==4.26.0
+Середовище встановлено з requirements-lock.txt ЛР3 (= lock ЛР2 + jsonschema 4.26.0 і залежності для перевірки схем).
+T0 = lab2/tests на тегу lab02-implemented, SHA-256 маніфесту 2dfe8a20b0cc6bdb2e8dd9755c4027c74571b899029b184c36378630ffeb47d3
+T1 = lab3/tests, SHA-256 маніфесту 241277730af2585f0f6a7f23a344e5aa49b743c3ca6569e274756de75fb54c3c (reports/lr3/t1-freeze.txt)

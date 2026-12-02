@@ -11,3 +11,5 @@ data/*
 *.sqlite3-wal
 *.sqlite3-shm
 *.db
+/coverage-t1.json
+/bandit-r0.json

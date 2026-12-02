@@ -1,13 +1,17 @@
-# Сервіс студентських звернень — ЛР2
+# Сервіс студентських звернень — ЛР3
 
 Локальний REST-сервіс за специфікацією ЛР1 ([docs/requirements.md](docs/requirements.md),
 [docs/api-contract.md](docs/api-contract.md), [docs/architecture.md](docs/architecture.md)).
+ЛР3 перевіряє реалізацію ЛР2 (тег `lab02-implemented`) розширеними тестами, контрольованими
+мутаціями й статичним аналізом; звіт — [docs/lab-03.md](docs/lab-03.md).
 Бригада ПЗПІ-23-8: Кириченко Кирило, Корякін Захар.
 
 ## Вимоги
 
 - Python 3.12 (погоджена в бригаді версія; специфікація допускає 3.11+). Перевірено на 3.12.14, macOS.
-- Залежності зафіксовано в [requirements-lock.txt](requirements-lock.txt).
+- Залежності зафіксовано в [requirements-lock.txt](requirements-lock.txt). У ЛР3 додано лише
+  `jsonschema` (і його залежності): тести звіряють кожну відповідь фікстури `client` зі схемами api-contract.md §1.
+- Для `experiments/run_lr3.py` потрібен Git (код R0 і набір T0 беруться з тегу `lab02-implemented`).
 
 ## Чисте встановлення
 
@@ -40,11 +44,36 @@ python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 
 ```sh
 python -m pytest -q
+python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=json:coverage-t1.json
 python -m ruff check app tests --select E4,E7,E9,F,I
+python -m bandit -r app -f json -o bandit-r0.json
 ```
 
-Кожен тест отримує окремий файл SQLite у `tmp_path` і керований годинник (`tests/conftest.py`);
-робоча БД тестами не використовується.
+Звіти, здані в [reports/lr3/](reports/lr3/), команди вище не перезаписують: для звірки порівняйте `totals`
+у coverage-t1.json і `results` у bandit-r0.json зі зданими файлами. Покриття T0 (coverage-t0.json) отримується
+лише кроком `python experiments/run_lr3.py baseline`, бо T0 береться з тегу `lab02-implemented`.
+
+У PowerShell і cmd команди пишуться одним рядком. Кожен тест отримує окремий файл SQLite у `tmp_path`
+і керований годинник (`tests/conftest.py`). Фікстури `conftest.py` також:
+- звіряють кожну відповідь клієнта `client` зі схемою маршруту з api-contract.md §1 (`tests/contract.py`);
+- перевіряють, що SHA-256 робочої БД `data/student_requests.sqlite3` після набору не змінився (NFR-03);
+- видаляють ключі LLM з оточення й блокують вихідні з’єднання (NFR-04).
+
+## Експеримент ЛР3
+
+```sh
+python experiments/run_lr3.py baseline   # T0 і T1 на R0: результат, покриття, час (3 прогони)
+python experiments/run_lr3.py control    # контрольні запити R0 проти M1–M3
+python experiments/run_lr3.py matrix     # T0, T1 і T0+AI на M1–M3 → reports/lr3/matrix.csv
+python experiments/run_lr3.py fixes      # fail → fix → pass, Ruff і контрольний запит для M1 і M3
+python experiments/run_lr3.py bandit     # Bandit для R0, M3, виправленої M3
+```
+
+Скрипт збирає кожну копію в окремій тимчасовій теці поза репозиторієм (`--work`, типово
+`<temp>/lr3-work`): код R0 і T0 — з тегу `lab02-implemented`, T1 — з `tests/`, мутації й виправлення —
+патчі з [experiments/mutants/](experiments/mutants/) і [experiments/fixes/](experiments/fixes/).
+Логи й JSON-звіти пишуться в [reports/lr3/](reports/lr3/); локальні абсолютні шляхи в логах
+замінюються на `<venv>`, `<python>`, `<work>`, `<repo>`.
 
 ## Маршрути (10)
 
@@ -81,7 +110,7 @@ curl -s "$B/requests?status=CLOSED&urgency=high"
 ## Skill для AI-агента
 
 Skill `tracker-slice` розміщено в [.claude/skills/tracker-slice/](.claude/skills/tracker-slice/)
-і використовується з Claude Code. Агента потрібно запускати з теки `lab2/`, щоб Skill
+(версія v1 без змін із тегу `lab02-implemented`) і використовується з Claude Code. Агента потрібно запускати з теки `lab3/`, щоб Skill
 і шляхи `docs/`, `app/`, `tests/` визначалися від кореня проєкту. Каталог `.agents/skills/`
 для інших агентів не створювався: бригада працювала лише з Claude Code.
 
@@ -90,4 +119,5 @@ Skill `tracker-slice` розміщено в [.claude/skills/tracker-slice/](.cla
 - Автентифікації немає: `author_id`, `assignee_id`, `type_confirmed_by`, `resolved_by` — лише
   синтетичні номери тестових співробітників 1/2, а не доказ особи.
 - Усі дані синтетичні; видалення звернень, пагінація, GUI, Docker і хмара поза обсягом.
-- Час зберігається з точністю до секунди (UTC, `YYYY-MM-DDTHH:MM:SSZ`).
+- Час зберігається з точністю до секунди (UTC, `YYYY-MM-DDTHH:MM:SSZ`) — стала точність за architecture.md;
+  наслідок для AC-04-08 розібрано в docs/lab-03.md, розділ 3.

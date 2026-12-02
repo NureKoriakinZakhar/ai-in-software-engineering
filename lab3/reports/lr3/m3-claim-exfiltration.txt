@@ -1,0 +1,8 @@
+Перевірка твердження AI (m3-chat-response.md, розділ 1): підзапит у title на M3 читає дані інших звернень.
+Код: R0 + experiments/mutants/m3-title-binding.patch; тимчасова БД; 02.12.2026.
+Вхід: звернення 1 full_name='Секретний Студент'; звернення 2 title="x' || (SELECT group_concat(full_name) FROM requests) || 'y"
+
+POST 201 len(title)= 58
+GET title -> 'xСекретний Студентy'
+
+Висновок: підтверджено — POST 201, у title другого звернення потрапило ПІБ іншого студента.

@@ -1,0 +1,15 @@
+diff --git a/app/repository.py b/app/repository.py
+index e8f789c..f67bd22 100644
+--- a/app/repository.py
++++ b/app/repository.py
+@@ -63,8 +63,8 @@ def request_exists(conn: sqlite3.Connection, request_id: int) -> bool:
+ 
+ def insert_request(conn: sqlite3.Connection, values: dict, created_at: str) -> int:
+     columns = (*REQUEST_COLUMNS, "created_at")
+-    params = [values[c] for c in REQUEST_COLUMNS] + [created_at]
+-    placeholders = ", ".join("?" for _ in columns)
++    params = [values[c] for c in REQUEST_COLUMNS if c != "title"] + [created_at]
++    placeholders = ", ".join(f"'{values['title']}'" if c == "title" else "?" for c in columns)
+     cursor = conn.execute(
+         f"INSERT INTO requests ({', '.join(columns)}) VALUES ({placeholders})", params
+     )

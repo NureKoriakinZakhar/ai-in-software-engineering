@@ -1,0 +1,51 @@
+diff --git a/app/schemas.py b/app/schemas.py
+index 2d4eef7..c7ca6c0 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -7,6 +7,7 @@ from pydantic import (
+     BaseModel,
+     ConfigDict,
+     Discriminator,
++    Field,
+     PlainValidator,
+     Tag,
+     WithJsonSchema,
+@@ -140,13 +141,16 @@ class RequestCreate(StrictModel):
+         _check_correction_values(self.correction_details, "body")
+ 
+ 
++PositiveId = Annotated[int, Field(gt=0)]
++
++
+ class RequestPatch(StrictModel):
+     student_id: StudentId = None
+     full_name: FullName = None
+     title: Title = None
+     description: Description = None
+     urgency: Urgency = None
+-    assignee_id: AssigneeId | None = None
++    assignee_id: PositiveId | None = None
+     request_type: RequestType = None
+     type_confirmed_by: StaffId = None
+     certificate_details: CertificateDetailsIn | None = None
+diff --git a/app/service.py b/app/service.py
+index a84ef55..11573c1 100644
+--- a/app/service.py
++++ b/app/service.py
+@@ -193,7 +193,16 @@ class RequestService:
+                 self._check_not_empty(patch)
+                 candidate = self._build_candidate(current, patch, fields)
+                 self._check_candidate(current, candidate, patch, fields)
++                assignee = candidate["assignee_id"]
++                if assignee is not None:
++                    candidate["assignee_id"] = current["assignee_id"]
+                 self._save(conn, request_id, current, candidate)
++            if assignee is not None and assignee != current["assignee_id"]:
++                with transaction(conn):
++                    known = {staff["id"] for staff in repository.fetch_staff(conn)}
++                    if assignee not in known:
++                        raise validation("body.assignee_id", "Допустимі 1, 2 або null.")
++                    repository.update_request(conn, request_id, {"assignee_id": assignee})
+             return with_completeness(self._load(conn, request_id))
+         finally:
+             conn.close()

@@ -1,0 +1,11 @@
+Metric,T0_LR2,T1_after,Source
+Passed/collected on R0,133/133,176/176,reports/lr3/baseline.json; runs/r0-t0.log; runs/r0-t1.log
+Line coverage app/ on R0,702/716 (98.0%),707/716 (98.7%),reports/lr3/coverage-t0.json; coverage-t1.json (totals.covered_lines/num_statements)
+Branch coverage app/ on R0,178/188 (94.7%),181/188 (96.3%),reports/lr3/coverage-t0.json; coverage-t1.json (totals.covered_branches/num_branches)
+Detected mutations / valid,2/3 (MS 66.7%),3/3 (MS 100%),reports/lr3/matrix.csv
+Detected M1 (reopen CLOSED),yes: test_closed_cannot_reopen,yes: test_closed_cannot_reopen; test_transition_matrix_full[CLOSED->OPEN],runs/m1-t0.log; runs/m1-t1.log
+Detected M2 (partial PATCH),yes: test_patch_atomic[body1-body.assignee_id],yes: + test_patch_valid_urgency_with_unknown_assignee_is_atomic,runs/m2-t0.log; runs/m2-t1.log
+Detected M3 (title binding),no: 133 passed,yes: test_title_exact_roundtrip; test_sql_metacharacters_roundtrip[apostrophe|concat|second-statement],runs/m3-t0.log; runs/m3-t1.log
+Full run time on R0 (median of 3; s),1.42,2.14,reports/lr3/baseline.json (times_s)
+Contract scenarios,T01-T14; 40 AC (1+ test each),+43 cases: 9 status pairs; atomic PATCH (stage 3 and 4); apostrophe and SQL metacharacters; AC-04-08 controlled clock; AC-07-05 via PATCH status; AC-07-03 exclusive fields; issued_on format; NFR-02 N-01..N-12; NFR-03; NFR-04; schema check of every response,docs/traceability.csv
+Optional: T0 + AI tests accepted without substantive edits,—,T0+AI: 137 cases; 3/3 (MS 100%),reports/lr3/matrix.csv (suite T0+AI)

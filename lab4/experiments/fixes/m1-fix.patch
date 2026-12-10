@@ -1,0 +1,13 @@
+diff --git a/app/service.py b/app/service.py
+index bd9e152..a84ef55 100644
+--- a/app/service.py
++++ b/app/service.py
+@@ -320,8 +320,6 @@ class RequestService:
+                 source = current["status"]
+                 if status == CLOSED:
+                     self._close(conn, current, resolution, required=source != CLOSED)
+-                elif source == CLOSED and status == OPEN:
+-                    repository.update_request(conn, request_id, {"status": OPEN})
+                 elif source == CLOSED or (source == IN_PROGRESS and status == OPEN):
+                     reason = (
+                         "Фінальний стан не змінюється."

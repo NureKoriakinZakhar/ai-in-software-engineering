@@ -1,0 +1,4 @@
+$ python -m pytest -q   (lab3/, фінальна версія = R0 + T1)
+176 passed, 1 warning in 1.83s
+$ python -m ruff check app tests --select E4,E7,E9,F,I
+All checks passed!

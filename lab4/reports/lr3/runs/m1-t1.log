@@ -1,0 +1,99 @@
+$ python -m pytest -q -p no:cacheprovider -rfE
+(cwd: m1-t1)
+
+....................................................F................... [ 40%]
+........................................................................ [ 81%]
+................F...............                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_transition_matrix_full[CLOSED->OPEN] ___________________
+
+client = <tests.conftest.ContractClient object at 0x10b1701d0>
+source = 'CLOSED', target = 'OPEN', code = 409, error = 'INVALID_TRANSITION'
+ac = 'AC-04-03'
+
+    @pytest.mark.parametrize(
+        "source, target, code, error, ac", MATRIX, ids=[f"{s}->{t}" for s, t, *_ in MATRIX]
+    )
+    def test_transition_matrix_full(client, source, target, code, error, ac):
+        """Усі 9 пар статусів через PATCH /requests/{id}/status і повторний GET.
+    
+        Реальний перехід у CLOSED передає resolution; повтор CLOSED — без неї (D-06).
+        Заборонена стрілка й ідемпотентний повтор не змінюють жодного поля.
+        """
+        before = in_state(client, source)
+        extra = {"resolution": CERT_DONE} if target == "CLOSED" and source != "CLOSED" else {}
+    
+>       response = status(client, before["id"], target, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lr3_matrix.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_status_close.py:36: in status
+    return client.patch(f"/requests/{request_id}/status", json={"status": value, **extra})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1218: in patch
+    return self.request(
+tests/conftest.py:125: in request
+    check_response(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [200 OK]>
+
+    def check_response(response) -> None:
+        """Відповідь відповідає схемі свого маршруту й коду; інакше AssertionError зі списком порушень."""
+        request = response.request
+        name = schema_for(request.method, request.url.path, response.status_code)
+        problems = violations(name, response.json())
+>       assert not problems, (
+               ^^^^^^^^^^^^
+            f"{request.method} {request.url.path} → {response.status_code} не відповідає "
+            f"схемі {name}: {problems}"
+        )
+E       AssertionError: PATCH /requests/1/status → 200 не відповідає схемі Request: ["resolution: {'resolution_code': 'COMPLETED', 'result_details': {'certificate_number': 'CERT-2026-001', 'issued_on': '2026-10-10'}, 'rejection_reason': None, 'resolved_by': 1, 'resolved_at': '2026-10-10T10:00:02Z'} is not of type 'null'"]
+
+tests/contract.py:93: AssertionError
+__________________________ test_closed_cannot_reopen ___________________________
+
+client = <tests.conftest.ContractClient object at 0x10af9bd70>
+
+    def test_closed_cannot_reopen(client):
+        closed = closed_request(client)
+>       response = status(client, closed["id"], "OPEN")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_status_close.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_status_close.py:36: in status
+    return client.patch(f"/requests/{request_id}/status", json={"status": value, **extra})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1218: in patch
+    return self.request(
+tests/conftest.py:125: in request
+    check_response(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [200 OK]>
+
+    def check_response(response) -> None:
+        """Відповідь відповідає схемі свого маршруту й коду; інакше AssertionError зі списком порушень."""
+        request = response.request
+        name = schema_for(request.method, request.url.path, response.status_code)
+        problems = violations(name, response.json())
+>       assert not problems, (
+               ^^^^^^^^^^^^
+            f"{request.method} {request.url.path} → {response.status_code} не відповідає "
+            f"схемі {name}: {problems}"
+        )
+E       AssertionError: PATCH /requests/1/status → 200 не відповідає схемі Request: ["resolution: {'resolution_code': 'COMPLETED', 'result_details': {'certificate_number': 'CERT-2026-001', 'issued_on': '2026-10-10'}, 'rejection_reason': None, 'resolved_by': 1, 'resolved_at': '2026-10-10T10:00:02Z'} is not of type 'null'"]
+
+tests/contract.py:93: AssertionError
+=============================== warnings summary ===============================
+<venv>/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_lr3_matrix.py::test_transition_matrix_full[CLOSED->OPEN] - ...
+FAILED tests/test_status_close.py::test_closed_cannot_reopen - AssertionError...
+2 failed, 174 passed, 1 warning in 1.94s

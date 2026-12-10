@@ -1,0 +1,30 @@
+{
+  "M1": {
+    "target": "tests/test_status_close.py::test_closed_cannot_reopen",
+    "tests_sha256": "241277730af2585f0f6a7f23a344e5aa49b743c3ca6569e274756de75fb54c3c",
+    "mutant_patch_sha256": "51d80e59702d9ee6b9b6a06966a5430ece2f0b3cd1dbad378c22a6e51261634c",
+    "fix_patch_sha256": "4b4c2c0e920791eb6bde4d9dfd8d3bec71535b67ffca78ec9aab1fc028c8e490",
+    "target_on_r0": "1 passed, 1 warning in 0.04s",
+    "target_before_fix": "1 failed, 1 warning in 0.08s",
+    "target_after_fix": "1 passed, 1 warning in 0.06s",
+    "t1_after_fix_run1": "176 passed, 1 warning in 1.85s",
+    "t1_after_fix_run2": "176 passed, 1 warning in 1.87s",
+    "ruff_after_fix": "All checks passed!",
+    "ruff_returncode": 0,
+    "control_after_fix": "runs/fix-m1-control.log"
+  },
+  "M3": {
+    "target": "tests/test_lr3_ai.py::test_title_exact_roundtrip",
+    "tests_sha256": "241277730af2585f0f6a7f23a344e5aa49b743c3ca6569e274756de75fb54c3c",
+    "mutant_patch_sha256": "3ebcdebd2e553e507bf333cb5e4b9e459715547b2c12ae1320ad2eadc689d46c",
+    "fix_patch_sha256": "bcaedc89ad6e343996dbc24f66c1ba018ea313a592b6ce90db7a4543809cb079",
+    "target_on_r0": "1 passed, 1 warning in 0.04s",
+    "target_before_fix": "1 failed, 1 warning in 0.16s",
+    "target_after_fix": "1 passed, 1 warning in 0.06s",
+    "t1_after_fix_run1": "176 passed, 1 warning in 1.86s",
+    "t1_after_fix_run2": "176 passed, 1 warning in 1.84s",
+    "ruff_after_fix": "All checks passed!",
+    "ruff_returncode": 0,
+    "control_after_fix": "runs/fix-m3-control.log"
+  }
+}

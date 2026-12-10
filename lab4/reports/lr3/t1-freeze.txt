@@ -1,0 +1,17 @@
+T1 зафіксовано до першого прогону на M1–M3: 2026-12-02T16:37:16Z
+SHA-256 маніфесту tests/*.py (experiments/run_lr3.py: tree_digest): 241277730af2585f0f6a7f23a344e5aa49b743c3ca6569e274756de75fb54c3c
+Файли:
+  tests/__init__.py  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  tests/conftest.py  0e8f91d36dc4f7af5647594c314d4ae24f8b3f96c75d410dcb29a896a5f2e4a4
+  tests/contract.py  a7500bcbb2ffb8caf66d13156c45c957dbeb1e20afc89df9dc7ba1eaa27be888
+  tests/test_comments.py  d19792143a5807a57617f0cf94660118c8408a13c828dd8ff593f818f691f383
+  tests/test_filters.py  d3df0ca68778260dd097257157e0b772a794cebd3d166f379d0acf2672a387d0
+  tests/test_health_staff.py  9894f554a6df121489135e7df7411a2325d72c43834349c4a6f8a31dd885c40b
+  tests/test_lr3_ai.py  5fdc2e31018080bea15ba3fe463679531c1b20bb34026ca4b9dab53fdd07f926
+  tests/test_lr3_matrix.py  154778c347240b7e4ca5f8ee7497e935de927db1022067748a634269bad28f13
+  tests/test_lr3_nfr.py  b4b78142bfc4713060f0b79dd931ea79a60ae516a77a304e5558ca11b44b5e31
+  tests/test_lr3_security.py  907ff99e368afd3f88959cc9761316dfabad5c3fee72b2af95c0d92762b52d33
+  tests/test_patch.py  09ed8afbf5fd67be19b6e4bed10c4c1f92246289080568ff3e8a93ce4ef20318
+  tests/test_persistence.py  c72370cde43458c85b94732f7eb133359acdf6c051393a8284883a39ff085d9a
+  tests/test_requests.py  ff224f80ef3089851dcffb7defcc1b8d5cede3396ba8a4e827230ca1d3ed3276
+  tests/test_status_close.py  d1121d0beff9e51775fb8920001cac97e4a1491efb217fd0e2e28697005873f9

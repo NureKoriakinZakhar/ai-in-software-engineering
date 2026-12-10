@@ -1,0 +1,26 @@
+{
+  "bandit-r0.json": {
+    "returncode": 1,
+    "app_sha256": "be625ed161284a0853d63077b9508af3d971603b8829cfc87715342a6a535af4",
+    "issues": [
+      "B608 MEDIUM/MEDIUM app/repository.py:69",
+      "B608 MEDIUM/MEDIUM app/repository.py:82"
+    ]
+  },
+  "bandit-m3.json": {
+    "returncode": 1,
+    "app_sha256": "2ba537c402636954900557a93de87ebc1f9ba9318c1282d7aa854a62b6af8840",
+    "issues": [
+      "B608 MEDIUM/MEDIUM app/repository.py:69",
+      "B608 MEDIUM/MEDIUM app/repository.py:82"
+    ]
+  },
+  "bandit-m3-fixed.json": {
+    "returncode": 1,
+    "app_sha256": "be625ed161284a0853d63077b9508af3d971603b8829cfc87715342a6a535af4",
+    "issues": [
+      "B608 MEDIUM/MEDIUM app/repository.py:69",
+      "B608 MEDIUM/MEDIUM app/repository.py:82"
+    ]
+  }
+}

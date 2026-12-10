@@ -1,0 +1,467 @@
+$ python -m pytest -q -p no:cacheprovider -rfE
+(cwd: m3-t1)
+
+......................................F................................. [ 40%]
+...FFF.................................................................. [ 81%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+__________________________ test_title_exact_roundtrip __________________________
+
+client = <tests.conftest.ContractClient object at 0x10aecf7d0>
+
+    def test_title_exact_roundtrip(client):
+        """AC-01-02, FR-07: допустима назва зберігається точно, без екранування чи заміни символів.
+    
+        When POST /requests з title="O'Brien" (прямий апостроф U+0027) та контрольною "Save button",
+        Then 201 і title у відповіді дорівнює надісланому.
+        Після GET /requests/{повернений id}: title == надісланий текст байт у байт.
+        Обидві назви перевіряються в одному випадку, а результат збирається у словник,
+        щоб diff при падінні показав обидві.
+        """
+        titles = ["O'Brien", "Save button"]
+        observed = {}
+        for title in titles:
+>           response = client.post("/requests", json={**MINIMAL, "title": title})
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lr3_ai.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+tests/conftest.py:124: in request
+    response = super().request(method, url, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:928: in send
+    raise exc
+<venv>/lib/python3.12/site-packages/httpx/_client.py:922: in send
+    response.read()
+<venv>/lib/python3.12/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+<python>/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+<python>/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+<python>/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+<venv>/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+<venv>/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app/api.py:101: in create_request
+    return service.create_request(body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/service.py:151: in create_request
+    request_id = repository.insert_request(conn, values, self._now())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <sqlite3.Connection object at 0x10b0508b0>
+values = {'student_id': 'S-2308001', 'full_name': 'Тестовий Студент', 'title': "O'Brien", 'description': '', ...}
+created_at = '2026-10-10T10:00:00Z'
+
+    def insert_request(conn: sqlite3.Connection, values: dict, created_at: str) -> int:
+        columns = (*REQUEST_COLUMNS, "created_at")
+        params = [values[c] for c in REQUEST_COLUMNS if c != "title"] + [created_at]
+        placeholders = ", ".join(f"'{values['title']}'" if c == "title" else "?" for c in columns)
+>       cursor = conn.execute(
+            f"INSERT INTO requests ({', '.join(columns)}) VALUES ({placeholders})", params
+        )
+E       sqlite3.OperationalError: near "Brien": syntax error
+
+app/repository.py:68: OperationalError
+________________ test_sql_metacharacters_roundtrip[apostrophe] _________________
+
+client = <tests.conftest.ContractClient object at 0x10aece8d0>, text = "O'Brien"
+
+    @pytest.mark.parametrize(
+        "text", SQL_TEXTS, ids=["apostrophe", "concat", "second-statement", "quotes", "like-wildcards"]
+    )
+    def test_sql_metacharacters_roundtrip(client, text):
+        """FR-01, FR-03, FR-06, FR-07: значення з метасимволами SQL зберігаються без змін.
+    
+        POST title → 201; GET і список повертають точний текст. Той самий текст у description
+        (PATCH, оновлення) і в коментарі (окрема вставка) також читається байт у байт.
+        Після всіх операцій таблиця requests на місці: друге звернення створюється, список має 2 записи.
+        """
+>       created = client.post("/requests", json={**MINIMAL, "title": text})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lr3_security.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+tests/conftest.py:124: in request
+    response = super().request(method, url, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:928: in send
+    raise exc
+<venv>/lib/python3.12/site-packages/httpx/_client.py:922: in send
+    response.read()
+<venv>/lib/python3.12/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+<python>/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+<python>/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+<python>/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+<venv>/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+<venv>/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app/api.py:101: in create_request
+    return service.create_request(body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/service.py:151: in create_request
+    request_id = repository.insert_request(conn, values, self._now())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <sqlite3.Connection object at 0x10aed1b70>
+values = {'student_id': 'S-2308001', 'full_name': 'Тестовий Студент', 'title': "O'Brien", 'description': '', ...}
+created_at = '2026-10-10T10:00:00Z'
+
+    def insert_request(conn: sqlite3.Connection, values: dict, created_at: str) -> int:
+        columns = (*REQUEST_COLUMNS, "created_at")
+        params = [values[c] for c in REQUEST_COLUMNS if c != "title"] + [created_at]
+        placeholders = ", ".join(f"'{values['title']}'" if c == "title" else "?" for c in columns)
+>       cursor = conn.execute(
+            f"INSERT INTO requests ({', '.join(columns)}) VALUES ({placeholders})", params
+        )
+E       sqlite3.OperationalError: near "Brien": syntax error
+
+app/repository.py:68: OperationalError
+__________________ test_sql_metacharacters_roundtrip[concat] ___________________
+
+client = <tests.conftest.ContractClient object at 0x10b080ce0>
+text = "abc' || 'def"
+
+    @pytest.mark.parametrize(
+        "text", SQL_TEXTS, ids=["apostrophe", "concat", "second-statement", "quotes", "like-wildcards"]
+    )
+    def test_sql_metacharacters_roundtrip(client, text):
+        """FR-01, FR-03, FR-06, FR-07: значення з метасимволами SQL зберігаються без змін.
+    
+        POST title → 201; GET і список повертають точний текст. Той самий текст у description
+        (PATCH, оновлення) і в коментарі (окрема вставка) також читається байт у байт.
+        Після всіх операцій таблиця requests на місці: друге звернення створюється, список має 2 записи.
+        """
+        created = client.post("/requests", json={**MINIMAL, "title": text})
+        assert created.status_code == 201, created.text
+        request_id = created.json()["id"]
+>       assert created.json()["title"] == text
+E       assert 'abcdef' == "abc' || 'def"
+E         
+E         - abc' || 'def
+E         + abcdef
+
+tests/test_lr3_security.py:39: AssertionError
+_____________ test_sql_metacharacters_roundtrip[second-statement] ______________
+
+client = <tests.conftest.ContractClient object at 0x10ae20e60>
+text = "x'); DROP TABLE requests; --"
+
+    @pytest.mark.parametrize(
+        "text", SQL_TEXTS, ids=["apostrophe", "concat", "second-statement", "quotes", "like-wildcards"]
+    )
+    def test_sql_metacharacters_roundtrip(client, text):
+        """FR-01, FR-03, FR-06, FR-07: значення з метасимволами SQL зберігаються без змін.
+    
+        POST title → 201; GET і список повертають точний текст. Той самий текст у description
+        (PATCH, оновлення) і в коментарі (окрема вставка) також читається байт у байт.
+        Після всіх операцій таблиця requests на місці: друге звернення створюється, список має 2 записи.
+        """
+>       created = client.post("/requests", json={**MINIMAL, "title": text})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lr3_security.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1144: in post
+    return self.request(
+tests/conftest.py:124: in request
+    response = super().request(method, url, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:928: in send
+    raise exc
+<venv>/lib/python3.12/site-packages/httpx/_client.py:922: in send
+    response.read()
+<venv>/lib/python3.12/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+<python>/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+<python>/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+<python>/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/applications.py:1194: in __call__
+    await super().__call__(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+<venv>/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:2811: in app
+    await route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1839: in handle
+    await self.original_router.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:2894: in handle
+    await included_router._handle_selected(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1865: in _handle_selected
+    await original_route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:1328: in handle
+    await effective_context.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:166: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:152: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:745: in app
+    raw_response = await run_endpoint_function(
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:374: in run_endpoint_function
+    return await run_in_threadpool(
+<venv>/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app/api.py:101: in create_request
+    return service.create_request(body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/service.py:151: in create_request
+    request_id = repository.insert_request(conn, values, self._now())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <sqlite3.Connection object at 0x10bc73a60>
+values = {'student_id': 'S-2308001', 'full_name': 'Тестовий Студент', 'title': "x'); DROP TABLE requests; --", 'description': '', ...}
+created_at = '2026-10-10T10:00:00Z'
+
+    def insert_request(conn: sqlite3.Connection, values: dict, created_at: str) -> int:
+        columns = (*REQUEST_COLUMNS, "created_at")
+        params = [values[c] for c in REQUEST_COLUMNS if c != "title"] + [created_at]
+        placeholders = ", ".join(f"'{values['title']}'" if c == "title" else "?" for c in columns)
+>       cursor = conn.execute(
+            f"INSERT INTO requests ({', '.join(columns)}) VALUES ({placeholders})", params
+        )
+E       sqlite3.OperationalError: 3 values for 11 columns
+
+app/repository.py:68: OperationalError
+=============================== warnings summary ===============================
+<venv>/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_lr3_ai.py::test_title_exact_roundtrip - sqlite3.Operational...
+FAILED tests/test_lr3_security.py::test_sql_metacharacters_roundtrip[apostrophe]
+FAILED tests/test_lr3_security.py::test_sql_metacharacters_roundtrip[concat]
+FAILED tests/test_lr3_security.py::test_sql_metacharacters_roundtrip[second-statement]
+4 failed, 172 passed, 1 warning in 2.24s

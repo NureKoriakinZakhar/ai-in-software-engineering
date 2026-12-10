@@ -14,7 +14,7 @@
 | Правила v1, заморожені до прогону на TRI | SHA-256 triage_rules.py `41b38cf4…`, картки `0d49494e…` ([rules-v1-freeze.txt](../reports/lr4/rules-v1-freeze.txt)); [знімок коду](../reports/lr4/rules-v1-snapshot/triage_rules.py.txt) збережено після додавання v2, його SHA-256 збігається із записаним, а тест `test_rules_v1_matches_frozen_snapshot` звіряє поведінку v1 поточного коду зі знімком |
 | Правила v2 (типові) | triage_rules.py `600872a3…` ([rules-v2.md](../reports/lr4/rules-v2.md)) |
 | Дані: triage-dev (4), triage-test (20), cards-v1 | `bf29384f…`, `1dd0aed6…`, `0d49494e…` |
-| Фінал: коміт і тег lab04-triage | створює бригада під час здавання (розділ 8) |
+| Фінал: код ЛР4 (тег lab04-triage — на коміті з цим звітом) | `bdda355b455d63a6668c0aef089ba43553b735b7`; 391 passed, T1 — 176 passed на `git archive` цього коміту ([t1-final-commit.log](../reports/lr4/runs/t1-final-commit.log)) |
 
 Середовище: macOS, Python 3.12.14, pytest 9.2.0, pydantic 2.14.3, fastapi 0.163.1, Ruff 0.17.5, Bandit 1.9.4; нових залежностей немає (адаптер Ollama — urllib).
 
@@ -144,7 +144,8 @@ Fallback і A1–A4 перевіряли разом. Внесок — 50 % / 50 
 
 [traceability.csv](traceability.csv): 57 рядків (40 AC, NFR-02..04, 14 AC FR-08), колонки Tests_LR4 і Origin_LR4, усі статуси PASSED_LR4; Traceability Coverage = 8/8 = 100 %. Відтворення без мережі — [README.md](../README.md): тести, Ruff, Bandit, оцінювач (лише з `--out`, щоб не перезаписати здані результати; `summary` відтворює summary.json побайтно) і демонстрація.
 
-**Версії.** Старт — `cbd64e4` (lab03-verified). Комітів ЛР4 під час роботи не створювали; методичка вимагає зберегти v1 у Git до оцінювання — замість коміту v1 ідентифікує SHA-256 `41b38cf4…`, записаний до прогону на TRI. Фінальний коміт і тег бригада створює під час здавання (`git add lab4`, `git commit`, `git tag -a lab04-triage`), проганяє на ньому `python -m pytest -q` і вписує сюди `git rev-parse lab04-triage^{commit}`.
+**Версії.** Старт — `cbd64e4` (lab03-verified). Коміти ЛР4 (автори чергуються, як у ЛР3):
+`ec2094c` — правила v1, картки й дані D/TRI (Кириченко); `22f0fa5` — порт провайдера, сервіс, маршрут, агент, специфікація (Корякін); `2f8ec37` — тести, оцінювач, результати (Кириченко); `bdda355` — звіт, журнал, README (Корякін); наступний коміт — фінальний прогін T1 на `bdda355` і цей хеш у звіті (Кириченко), позначений тегом lab04-triage. Коміт v1 створено вже після прогону на TRI, тому заморожування v1 до оцінювання підтверджує SHA-256 `41b38cf4…`, записаний до прогону; вміст app/triage_rules.py у `ec2094c` має саме цей хеш.
 
 ## 9. Висновки
 

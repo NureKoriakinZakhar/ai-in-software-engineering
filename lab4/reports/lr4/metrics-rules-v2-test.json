@@ -1,0 +1,158 @@
+{
+  "run_id": "rules-v2-test",
+  "mode": "baseline",
+  "provider": "disabled",
+  "model": null,
+  "prompt_version": null,
+  "rules_version": "v2",
+  "cards_version": "cards-v1",
+  "n": 20,
+  "category_accuracy": {
+    "k": 20,
+    "n": 20,
+    "text": "20/20",
+    "share": 1.0
+  },
+  "priority_accuracy": {
+    "k": 20,
+    "n": 20,
+    "text": "20/20",
+    "share": 1.0
+  },
+  "both_accuracy": {
+    "k": 20,
+    "n": 20,
+    "text": "20/20",
+    "share": 1.0
+  },
+  "hit_at_2": {
+    "k": 19,
+    "n": 20,
+    "text": "19/20",
+    "share": 0.95
+  },
+  "macro_f1_category": {
+    "value": 1.0,
+    "per_class": {
+      "account": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0
+      },
+      "backend": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0
+      },
+      "frontend": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0
+      },
+      "other": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0
+      }
+    },
+    "zero_denominator_rule": "F1 = 2TP / (2TP + FP + FN); якщо 2TP + FP + FN = 0, F1 = 0"
+  },
+  "confusion_matrix_category": {
+    "rows": "еталон (expected_category)",
+    "columns": "отримано (category)",
+    "order": [
+      "account",
+      "backend",
+      "frontend",
+      "other"
+    ],
+    "matrix": {
+      "account": {
+        "account": 5,
+        "backend": 0,
+        "frontend": 0,
+        "other": 0
+      },
+      "backend": {
+        "account": 0,
+        "backend": 5,
+        "frontend": 0,
+        "other": 0
+      },
+      "frontend": {
+        "account": 0,
+        "backend": 0,
+        "frontend": 5,
+        "other": 0
+      },
+      "other": {
+        "account": 0,
+        "backend": 0,
+        "frontend": 0,
+        "other": 5
+      }
+    }
+  },
+  "errors": [],
+  "fallback_share": {
+    "k": 20,
+    "n": 20,
+    "text": "20/20",
+    "share": 1.0
+  },
+  "latency": {
+    "median_ms": 0,
+    "max_ms": 0,
+    "n": 20
+  },
+  "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+  "provider_calls": 0,
+  "dataset": "test",
+  "code": {
+    "commit": "cbd64e4860b58a701bac79fc5cfb1e84c5678582",
+    "dirty_app_data_scripts": true,
+    "triage_rules_sha256": "600872a37485af5062373d45e2803e6628bcde885ea6a549263522bb691f6cfd",
+    "triage_sha256": "db9a4e5b95bbef30742443f704b66881c214512eefe595819176fd6a7c9f17e5",
+    "cards_sha256": "0d49494e04b2d09f29b2f5c44955ae10153cb7705ecda5793646cb67be2355ee",
+    "cards_version": "cards-v1",
+    "dataset": "data/triage-test.jsonl",
+    "dataset_sha256": "1dd0aed607e6d6afbd50307e4a41d9b72cd0e3d69fb69bd8239b7f954e1362b3"
+  },
+  "records_file": "reports/lr4/runs/rules-v2-test.jsonl",
+  "http_check": {
+    "n": 20,
+    "status_200": {
+      "k": 20,
+      "n": 20,
+      "text": "20/20",
+      "share": 1.0
+    },
+    "labels_match_direct": {
+      "k": 20,
+      "n": 20,
+      "text": "20/20",
+      "share": 1.0
+    },
+    "state_unchanged": {
+      "k": 20,
+      "n": 20,
+      "text": "20/20",
+      "share": 1.0
+    },
+    "compared_fields": [
+      "suggestion",
+      "source",
+      "fallback_used",
+      "error_code",
+      "needs_review",
+      "retrieved_card_ids",
+      "request_id"
+    ],
+    "mismatches": [],
+    "ok": true
+  }
+}

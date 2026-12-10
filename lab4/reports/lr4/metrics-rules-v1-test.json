@@ -1,0 +1,214 @@
+{
+  "run_id": "rules-v1-test",
+  "mode": "baseline",
+  "provider": "disabled",
+  "model": null,
+  "prompt_version": null,
+  "rules_version": "v1",
+  "cards_version": "cards-v1",
+  "n": 20,
+  "category_accuracy": {
+    "k": 19,
+    "n": 20,
+    "text": "19/20",
+    "share": 0.95
+  },
+  "priority_accuracy": {
+    "k": 16,
+    "n": 20,
+    "text": "16/20",
+    "share": 0.8
+  },
+  "both_accuracy": {
+    "k": 15,
+    "n": 20,
+    "text": "15/20",
+    "share": 0.75
+  },
+  "hit_at_2": {
+    "k": 19,
+    "n": 20,
+    "text": "19/20",
+    "share": 0.95
+  },
+  "macro_f1_category": {
+    "value": 0.9495,
+    "per_class": {
+      "account": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0
+      },
+      "backend": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0
+      },
+      "frontend": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "f1": 0.8889
+      },
+      "other": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "f1": 0.9091
+      }
+    },
+    "zero_denominator_rule": "F1 = 2TP / (2TP + FP + FN); якщо 2TP + FP + FN = 0, F1 = 0"
+  },
+  "confusion_matrix_category": {
+    "rows": "еталон (expected_category)",
+    "columns": "отримано (category)",
+    "order": [
+      "account",
+      "backend",
+      "frontend",
+      "other"
+    ],
+    "matrix": {
+      "account": {
+        "account": 5,
+        "backend": 0,
+        "frontend": 0,
+        "other": 0
+      },
+      "backend": {
+        "account": 0,
+        "backend": 5,
+        "frontend": 0,
+        "other": 0
+      },
+      "frontend": {
+        "account": 0,
+        "backend": 0,
+        "frontend": 4,
+        "other": 1
+      },
+      "other": {
+        "account": 0,
+        "backend": 0,
+        "frontend": 0,
+        "other": 5
+      }
+    }
+  },
+  "errors": [
+    {
+      "id": "TRI-02",
+      "expected": "frontend/medium",
+      "got": "other/medium",
+      "category_ok": false,
+      "priority_ok": true,
+      "reasons": [
+        "category:other компонент не визначено",
+        "priority:medium типово, бракує відомостей про наслідки"
+      ]
+    },
+    {
+      "id": "TRI-06",
+      "expected": "backend/high",
+      "got": "backend/medium",
+      "category_ok": true,
+      "priority_ok": false,
+      "reasons": [
+        "category:backend (api, http, 500)",
+        "priority:medium типово, бракує відомостей про наслідки"
+      ]
+    },
+    {
+      "id": "TRI-10",
+      "expected": "backend/low",
+      "got": "backend/medium",
+      "category_ok": true,
+      "priority_ok": false,
+      "reasons": [
+        "category:backend (api)",
+        "priority:medium типово, бракує відомостей про наслідки"
+      ]
+    },
+    {
+      "id": "TRI-15",
+      "expected": "account/low",
+      "got": "account/medium",
+      "category_ok": true,
+      "priority_ok": false,
+      "reasons": [
+        "category:account (парол, доступ)",
+        "priority:medium типово, бракує відомостей про наслідки"
+      ]
+    },
+    {
+      "id": "TRI-20",
+      "expected": "other/low",
+      "got": "other/medium",
+      "category_ok": true,
+      "priority_ok": false,
+      "reasons": [
+        "category:other документація/побажання (інструкц)",
+        "priority:medium типово, бракує відомостей про наслідки"
+      ]
+    }
+  ],
+  "fallback_share": {
+    "k": 20,
+    "n": 20,
+    "text": "20/20",
+    "share": 1.0
+  },
+  "latency": {
+    "median_ms": 0,
+    "max_ms": 0,
+    "n": 20
+  },
+  "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+  "provider_calls": 0,
+  "dataset": "test",
+  "code": {
+    "commit": "cbd64e4860b58a701bac79fc5cfb1e84c5678582",
+    "dirty_app_data_scripts": true,
+    "triage_rules_sha256": "41b38cf4b69ca483fc0306acf4794902e3ad17add9afc86e554b607407b5c6ec",
+    "triage_sha256": "db9a4e5b95bbef30742443f704b66881c214512eefe595819176fd6a7c9f17e5",
+    "cards_sha256": "0d49494e04b2d09f29b2f5c44955ae10153cb7705ecda5793646cb67be2355ee",
+    "cards_version": "cards-v1",
+    "dataset": "data/triage-test.jsonl",
+    "dataset_sha256": "1dd0aed607e6d6afbd50307e4a41d9b72cd0e3d69fb69bd8239b7f954e1362b3"
+  },
+  "records_file": "reports/lr4/runs/rules-v1-test.jsonl",
+  "http_check": {
+    "n": 20,
+    "status_200": {
+      "k": 20,
+      "n": 20,
+      "text": "20/20",
+      "share": 1.0
+    },
+    "labels_match_direct": {
+      "k": 20,
+      "n": 20,
+      "text": "20/20",
+      "share": 1.0
+    },
+    "state_unchanged": {
+      "k": 20,
+      "n": 20,
+      "text": "20/20",
+      "share": 1.0
+    },
+    "compared_fields": [
+      "suggestion",
+      "source",
+      "fallback_used",
+      "error_code",
+      "needs_review",
+      "retrieved_card_ids",
+      "request_id"
+    ],
+    "mismatches": [],
+    "ok": true
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "generated_by": "scripts/evaluate_triage.py summary --from reports/lr4",
+  "rules": {
+    "rules-v1-dev": {
+      "n": 4,
+      "category_accuracy": "4/4",
+      "priority_accuracy": "4/4",
+      "both_accuracy": "4/4",
+      "hit_at_2": "4/4",
+      "fallback_share": "4/4",
+      "latency": {
+        "median_ms": 0,
+        "max_ms": 0,
+        "n": 4
+      },
+      "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+      "provider_calls": 0,
+      "macro_f1_category": 1.0,
+      "http_check_ok": true
+    },
+    "rules-v1-test": {
+      "n": 20,
+      "category_accuracy": "19/20",
+      "priority_accuracy": "16/20",
+      "both_accuracy": "15/20",
+      "hit_at_2": "19/20",
+      "fallback_share": "20/20",
+      "latency": {
+        "median_ms": 0,
+        "max_ms": 0,
+        "n": 20
+      },
+      "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+      "provider_calls": 0,
+      "macro_f1_category": 0.9495,
+      "http_check_ok": true
+    },
+    "rules-v2-dev": {
+      "n": 4,
+      "category_accuracy": "4/4",
+      "priority_accuracy": "4/4",
+      "both_accuracy": "4/4",
+      "hit_at_2": "4/4",
+      "fallback_share": "4/4",
+      "latency": {
+        "median_ms": 0,
+        "max_ms": 0,
+        "n": 4
+      },
+      "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+      "provider_calls": 0,
+      "macro_f1_category": 1.0,
+      "http_check_ok": true
+    },
+    "rules-v2-test": {
+      "n": 20,
+      "category_accuracy": "20/20",
+      "priority_accuracy": "20/20",
+      "both_accuracy": "20/20",
+      "hit_at_2": "19/20",
+      "fallback_share": "20/20",
+      "latency": {
+        "median_ms": 0,
+        "max_ms": 0,
+        "n": 20
+      },
+      "schema_valid_share": "N/A (0 спроб виклику провайдера)",
+      "provider_calls": 0,
+      "macro_f1_category": 1.0,
+      "http_check_ok": true
+    }
+  },
+  "mock_scenarios_synthetic": {
+    "note": "синтетично: MockLLM, сценарії injection (A0–A4) і agent-compare; якість рішень моделі N/A",
+    "by_run": {
+      "injection-v2": {
+        "schema_valid_share": "3/5",
+        "fallback_share": "2/5",
+        "latency": {
+          "median_ms": 1,
+          "max_ms": 1,
+          "n": 5
+        }
+      },
+      "agent-compare-v2": {
+        "schema_valid_share": "5/5",
+        "fallback_share": "0/4",
+        "latency": {
+          "median_ms": 1,
+          "max_ms": 1,
+          "n": 4
+        }
+      }
+    },
+    "total": {
+      "schema_valid_share": "8/10",
+      "fallback_share": "2/9",
+      "latency": {
+        "median_ms": 1,
+        "max_ms": 1,
+        "n": 9
+      }
+    }
+  },
+  "llm": "N/A (реальна модель не запускалась)"
+}

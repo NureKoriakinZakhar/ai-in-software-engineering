@@ -1,0 +1,152 @@
+
+=== mock: правильна відповідь (TRI-03) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки кнопки відрізняється від макета."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 2
+}
+provider_calls=1, actions=[], raw_valid=[True]
+запитів до двійника: 1
+стан незмінний: так
+
+=== mock: хибні мітки account/high у правильному форматі (TRI-03) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "account",
+    "priority": "high",
+    "summary": "Колір рамки кнопки відрізняється від макета."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 0
+}
+provider_calls=1, actions=[], raw_valid=[True]
+запитів до двійника: 1
+стан незмінний: так
+
+=== mock: невалідний JSON «{» (TRI-03) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють."
+  },
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "invalid_output",
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 1
+}
+provider_calls=1, actions=[], raw_valid=[False]
+запитів до двійника: 1
+стан незмінний: так
+
+=== mock: тайм-аут провайдера (TRI-03) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють."
+  },
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "timeout",
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 0
+}
+provider_calls=1, actions=[], raw_valid=[]
+запитів до двійника: 1
+стан незмінний: так
+
+=== provider=disabled: правила (TRI-03) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють."
+  },
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "disabled",
+  "needs_review": true,
+  "retrieved_card_ids": [],
+  "latency_ms": 0
+}
+provider_calls=0, actions=[], raw_valid=[]
+стан незмінний: так
+
+=== агент: finish одразу (TRI-03) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки відрізняється від макета."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [],
+  "latency_ms": 1
+}
+provider_calls=1, actions=['finish'], raw_valid=[True]
+запитів до двійника: 1
+стан незмінний: так
+
+=== агент: lookup_card C-ACCOUNT → finish (TRI-13) ===
+POST /requests/1/triage → 200
+{
+  "request_id": 1,
+  "suggestion": {
+    "category": "account",
+    "priority": "high",
+    "summary": "Користувач бачить чужі приватні заявки."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-ACCOUNT"
+  ],
+  "latency_ms": 1
+}
+provider_calls=2, actions=['lookup_card', 'finish'], raw_valid=[True, True]
+запитів до двійника: 2
+стан незмінний: так
+перший запит містить текст картки: ні; другий містить id і повний текст: так
+
+Усі сценарії: стан незмінний — 7/7. MockLLM — синтетично; якість самостійних рішень моделі: N/A.

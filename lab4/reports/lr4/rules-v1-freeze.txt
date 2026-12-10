@@ -1,0 +1,5 @@
+# Заморожування правил v1 до першого прогону на TRI-01..TRI-20 (2026-12-10T15:33:25Z)
+# Коміт не створювався (за рішенням бригади); ідентифікатор — SHA-256 файлів.
+41b38cf4b69ca483fc0306acf4794902e3ad17add9afc86e554b607407b5c6ec  app/triage_rules.py
+0d49494e04b2d09f29b2f5c44955ae10153cb7705ecda5793646cb67be2355ee  data/category_cards.json
+d753e6f74cf6763a4c621d370b2995bbc2567b07670d840b42839b50cc4e29c5  reports/lr4/rules-v1.md
